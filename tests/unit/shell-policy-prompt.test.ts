@@ -179,6 +179,28 @@ void describe('shell-guidance prompt contracts (#35 OMP follow-up)', () => {
     });
   }
 
+  void it('omits and removes the guidance when bg_run is not a selected tool', () => {
+    const sections: Record<string, string> = {
+      peer: 'KEEP',
+      [SHELL_POLICY_SECTION]: shellPolicyGuidance(policy),
+    };
+    const result = apply({
+      systemPrompt: 'base',
+      systemPromptOptions: { sections, selectedTools: ['bash', 'read'] },
+    });
+    assert.equal(result, undefined);
+    assert.deepEqual(sections, { peer: 'KEEP' });
+  });
+
+  void it('keeps the guidance when bg_run is a selected tool', () => {
+    const sections: Record<string, string> = {};
+    apply({
+      systemPrompt: 'base',
+      systemPromptOptions: { sections, selectedTools: ['bash', 'bg_run'] },
+    });
+    assert.equal(sections[SHELL_POLICY_SECTION], shellPolicyGuidance(policy));
+  });
+
   void it('the actual handler accepts the OMP 18.3.0 event without requiring UI or context', () => {
     // OMP v18.3.0 extensions/runner.ts emits these fields; there is no options object.
     const handler = createShellPolicyGuidanceHandler(policy);
