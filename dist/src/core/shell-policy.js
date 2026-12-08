@@ -96,6 +96,12 @@ export function applyShellPolicyGuidance(event, policy) {
             if (forced !== undefined && typeof forced !== 'string') {
                 throw unsupportedPrompt('systemPromptOptions.forceSystemPrompt');
             }
+            // The guidance describes bg_run, so a session without it pays nothing.
+            const selected = options['selectedTools'];
+            if (Array.isArray(selected) && !selected.includes('bg_run')) {
+                delete sections[SHELL_POLICY_SECTION];
+                return undefined;
+            }
             // Validate before mutating host-owned sections. Preserve the existing Pi
             // mutation contract, including forced prompts that hide structured sections.
             sections[SHELL_POLICY_SECTION] = shellPolicyGuidance(policy);
